@@ -1,6 +1,6 @@
 # dotfiles
 
-Configuration for my computer, managed by [mise], [chezmoi], [homebrew] and [nix-darwin].
+Configuration for my computer, managed by [mise], [chezmoi] and [homebrew].
 
 ## Fresh machine setup
 
@@ -52,7 +52,7 @@ chezmoi init samstarling --ssh
 ```
 
 When prompted for a GPG signing key, enter anything — we'll regenerate it
-in step 11.
+in step 10.
 
 ### 6. Install homebrew and the Brewfile
 
@@ -63,17 +63,7 @@ Provides `fish`, `gnupg`, `pinentry-mac`.
 /opt/homebrew/bin/brew bundle --file ~/.local/share/chezmoi/Brewfile
 ```
 
-### 7. Install Nix
-
-[nix-darwin] sets the Dock and system settings from `nix/configuration.nix`,
-and it needs Nix. The installer asks for your password and for a yes to its
-plan. Ignore its suggestion to use the macOS package instead.
-
-```sh
-curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
-```
-
-### 8. Set fish as the default shell
+### 7. Set fish as the default shell
 
 ```sh
 echo /opt/homebrew/bin/fish | sudo tee -a /etc/shells
@@ -82,17 +72,16 @@ chsh -s /opt/homebrew/bin/fish
 
 Then, start a fresh terminal to switch to `fish`.
 
-### 9. Apply chezmoi
+### 8. Apply chezmoi
 
-The first apply sets up nix-darwin: it asks for your password, downloads
-about 4 GB and takes a few minutes. Fish has no mise on its path until this
-apply installs `config.fish`, so call it by its full path.
+Fish has no mise on its path until this apply installs `config.fish`, so
+call it by its full path.
 
 ```sh
 ~/.local/bin/mise exec chezmoi -- chezmoi apply
 ```
 
-### 10. Install remaining mise tools
+### 9. Install remaining mise tools
 
 The applied `~/.config/mise/config.toml` pins everything else (bat, btop,
 delta, eza, fzf, helix, jq, ripgrep, zoxide, fd, etc).
@@ -101,7 +90,7 @@ delta, eza, fzf, helix, jq, ripgrep, zoxide, fd, etc).
 mise install
 ```
 
-### 11. Generate a GPG signing key
+### 10. Generate a GPG signing key
 
 ECC / ED25519:
 
@@ -134,18 +123,10 @@ gpg --armor --export KEY_ID | pbcopy
 
 ## Dock and system settings
 
-Edit `nix/configuration.nix`, then run `chezmoi apply`. Deleting a line
-doesn't undo a setting that has already been applied: set the opposite value
-instead.
-
-To remove nix-darwin and Nix:
-
-```sh
-sudo /run/current-system/sw/bin/darwin-uninstaller
-/nix/nix-installer uninstall
-```
+Edit `.chezmoiscripts/run_onchange_after_macos-defaults.sh`, then run
+`chezmoi apply`. Deleting a line doesn't undo a setting that has already been
+applied: set the opposite value instead.
 
 [mise]: https://mise.jdx.dev
 [chezmoi]: https://www.chezmoi.io/
 [homebrew]: https://brew.sh
-[nix-darwin]: https://github.com/nix-darwin/nix-darwin
