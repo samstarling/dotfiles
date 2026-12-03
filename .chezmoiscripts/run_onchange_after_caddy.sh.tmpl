@@ -1,5 +1,55 @@
+{{ if eq .chezmoi.os "darwin" -}}
 #!/bin/sh
 # Caddyfile hash: {{ include "dot_config/caddy/Caddyfile" | sha256sum }}
+# Runs Caddy at login with launchd. The service is defined in
+# .chezmoitemplates/caddy.launchd.json; editing it re-runs this script.
 set -e
-ln -sf "$HOME/.config/caddy/Caddyfile" /opt/homebrew/etc/Caddyfile
-/opt/homebrew/bin/brew services restart caddy
+label=local.caddy
+domain="gui/$(id -u)"
+agents="$HOME/Library/LaunchAgents"
+plist="$agents/$label.plist"
+caddy="$HOME/.local/share/mise/shims/caddy"
+
+# This runs before `mise install` on a fresh machine.
+"$HOME/.local/bin/mise" install caddy
+
+# Stop the Caddy that `brew services` used to run, which holds the same ports.
+old="$agents/homebrew.mxcl.caddy.plist"
+if [ -f "$old" ]; then
+    launchctl bootout "$domain" "$old" 2>/dev/null || true
+    rm -f "$old"
+fi
+if [ -L /opt/homebrew/etc/Caddyfile ]; then
+    rm -f /opt/homebrew/etc/Caddyfile
+fi
+
+mkdir -p "$agents" "$HOME/Library/Logs"
+json=$(mktemp)
+trap 'rm -f "$json"' EXIT
+cat > "$json" <<'JSON'
+{{ template "caddy.launchd.json" . }}
+JSON
+plutil -convert xml1 -o "$plist" "$json"
+
+# Reload the service. bootout returns before the old one has fully gone, and
+# bootstrap fails if it's still there.
+launchctl bootout "$domain/$label" 2>/dev/null || true
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    launchctl print "$domain/$label" >/dev/null 2>&1 || break
+    sleep 1
+done
+launchctl bootstrap "$domain" "$plist"
+
+# Caddy can't ask for a password to trust its local CA when launchd runs it, so
+# the *.localhost certificates show as untrusted until `caddy trust` adds it.
+# That reads the CA from the running server's admin API, so wait for it to start.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    if curl -fsS -o /dev/null http://localhost:2019/config/; then
+        "$caddy" trust
+        exit 0
+    fi
+    sleep 1
+done
+echo "Caddy didn't start (see ~/Library/Logs/caddy.log), so its CA isn't trusted: run \`caddy trust\` later." >&2
+exit 1
+{{ end -}}

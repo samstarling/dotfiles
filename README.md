@@ -51,12 +51,13 @@ the `run_onchange` fisher/hydro script can fire on the eventual `apply`.
 chezmoi init samstarling --ssh
 ```
 
-When prompted for a GPG signing key, enter anything — we'll regenerate it
-in step 10.
+When prompted for a GPG signing key, leave it empty: we'll generate one in
+step 10. Commits aren't signed until then.
 
 ### 6. Install homebrew and the Brewfile
 
-Provides `fish`, `gnupg`, `pinentry-mac`.
+Provides `fish`, `gnupg` and `pinentry-mac`, plus the Mac apps this config
+expects. Everything else comes from mise.
 
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -75,7 +76,9 @@ Then, start a fresh terminal to switch to `fish`.
 ### 8. Apply chezmoi
 
 Fish has no mise on its path until this apply installs `config.fish`, so
-call it by its full path.
+call it by its full path. The first apply also downloads the Iosevka font
+(about 130 MB), starts Caddy and asks for your password to trust its local
+certificates.
 
 ```sh
 ~/.local/bin/mise exec chezmoi -- chezmoi apply
@@ -121,11 +124,17 @@ Then copy the public key and [add it to GitHub](https://github.com/settings/keys
 gpg --armor --export KEY_ID | pbcopy
 ```
 
-## Dock and system settings
+## Linux
 
-Edit `.chezmoiscripts/run_onchange_after_macos-defaults.sh`, then run
-`chezmoi apply`. Deleting a line doesn't undo a setting that has already been
-applied: set the opposite value instead.
+The shell, git, editor and mise config work on Linux too; chezmoi skips the
+macOS-only files and scripts (Homebrew, Caddy, Rex, Zed, Xcode). Install
+`fish` and `gnupg` with the system package manager, then:
+
+```sh
+curl https://mise.run | sh
+~/.local/bin/mise exec chezmoi@latest -- chezmoi init samstarling --apply
+~/.local/bin/mise install
+```
 
 [mise]: https://mise.jdx.dev
 [chezmoi]: https://www.chezmoi.io/

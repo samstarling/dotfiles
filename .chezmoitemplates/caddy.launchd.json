@@ -1,0 +1,14 @@
+{
+  "Label": "local.caddy",
+  "ProgramArguments": [
+    "{{ .chezmoi.homeDir }}/.local/share/mise/shims/caddy",
+    "run",
+    "--config",
+    "{{ .chezmoi.homeDir }}/.config/caddy/Caddyfile"
+  ],
+  "EnvironmentVariables": { "HOME": "{{ .chezmoi.homeDir }}" },
+  "RunAtLoad": true,
+  "KeepAlive": true,
+  "StandardOutPath": "{{ .chezmoi.homeDir }}/Library/Logs/caddy.log",
+  "StandardErrorPath": "{{ .chezmoi.homeDir }}/Library/Logs/caddy.log"
+}

@@ -1,0 +1,10 @@
+{{- if eq .chezmoi.os "darwin" }}
+{{- /* Bump to update. The zip is about 130 MB; chezmoi only fetches it when this changes. */ -}}
+{{- $iosevka := "34.9.2" }}
+
+# Iosevka's Super TTC bundles Iosevka, Iosevka Term and Iosevka Fixed.
+["Library/Fonts/Iosevka.ttc"]
+    type = "archive-file"
+    url = "https://github.com/be5invis/Iosevka/releases/download/v{{ $iosevka }}/SuperTTC-Iosevka-{{ $iosevka }}.zip"
+    path = "Iosevka.ttc"
+{{- end }}

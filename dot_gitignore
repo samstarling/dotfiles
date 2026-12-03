@@ -1,8 +1,5 @@
 .playwright-mcp
-data/.data/
-data/dlt/.dlt/
 **/__pycache__
-/Users/sam/Development/semaloop/Semaloop/.config
 **/paseo.json
 .mcp.json
 .tool-versions
@@ -10,11 +7,9 @@ data/dlt/.dlt/
 .venv
 .mise.toml
 mise.local.toml
-.claude/settings.local.json
 *.tfstate
 *.tfstate.*
 .terraform
-data/**/.evidence
 .build
 Package.resolved
 **/.claude/settings.local.json

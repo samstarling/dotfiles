@@ -1,6 +1,7 @@
 [tools]
 bat = "latest"
 bun = "latest"
+caddy = "latest"
 "cargo:qrrs" = "latest"
 chezmoi = "latest"
 delta = "latest"
@@ -8,6 +9,7 @@ eza = "latest"
 fd = "latest"
 fzf = "latest"
 gh = "latest"
+git-lfs = "latest"
 "github:grafana/grafanactl" = "latest"
 "github:philocalyst/infat" = "latest"
 helix = "latest"
@@ -18,6 +20,7 @@ node = "24.14.1"
 ripgrep = "latest"
 rust = "latest"
 turbo = "latest"
+worktrunk = "latest"
 zoxide = "latest"
 
 
@@ -25,5 +28,4 @@ zoxide = "latest"
 trusted_config_paths = [
     "~/Development/semaloop",
     "~/conductor/workspaces/Semaloop",
-    "~/.herdr/worktrees",
 ]

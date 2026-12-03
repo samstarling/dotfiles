@@ -1,6 +1,12 @@
 function fish_greeting
-    # Date
     set -l today (date "+%a %b %-d")
+    set -l dot (set_color 808080)"·"(set_color normal)
+
+    # The IP and battery lookups below use macOS-only commands.
+    if test (uname) != Darwin
+        echo "$today $dot "(hostname)
+        return
+    end
 
     # Local IP (en0 = wifi, en1 = ethernet)
     set -l ip (ipconfig getifaddr en0 2>/dev/null)
@@ -19,6 +25,5 @@ function fish_greeting
         set batt_str "$batt_pct +"
     end
 
-    set -l dot (set_color 808080)"·"(set_color normal)
     echo "$today $dot $ip $dot $batt_str"
 end

@@ -1,12 +1,26 @@
+-- The folder the pane in ctx is in. An interactive shell reports pwd as a
+-- file://host/path URL; a pane running a script (such as the worktree
+-- overview) doesn't, so fall back to its foreground process's directory.
+local function block_dir(ctx)
+  local res, err = rex.block.call("com.superlogical.terminal", "pwd", { block_id = ctx.block_id })
+  if err ~= nil then error(err, 0) end
+  if res.pwd ~= nil then
+    local path = res.pwd:gsub("^file://[^/]*", ""):gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end)
+    return path
+  end
+  local proc, perr = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
+  if perr ~= nil then error(perr, 0) end
+  local dir = proc.foreground and proc.foreground.cwd
+  if dir == nil then error("can't tell which folder this pane is in", 0) end
+  return dir
+end
+
 rex.action{
   name     = "linear_open",
   title    = "Open Linear Issue",
   keywords = "linear ticket issue",
   run      = function(ctx)
-    local res, err = rex.block.call("com.superlogical.terminal", "pwd", { block_id = ctx.block_id })
-    if err ~= nil then error(err, 0) end
-    -- pwd is reported as a file://host/path URL.
-    local dir = res.pwd:gsub("^file://[^/]*", "")
+    local dir = block_dir(ctx)
     local r = rex.exec({ os.getenv("HOME") .. "/.config/rex/linear-open.sh", dir }, { timeout = 15 })
     if not r.ok then error(r.stderr ~= "" and r.stderr:gsub("%s+$", "") or "linear-open failed", 0) end
   end,
@@ -17,9 +31,7 @@ rex.action{
   title    = "Open GitHub Pull Request",
   keywords = "github pr pull request",
   run      = function(ctx)
-    local res, err = rex.block.call("com.superlogical.terminal", "pwd", { block_id = ctx.block_id })
-    if err ~= nil then error(err, 0) end
-    local dir = res.pwd:gsub("^file://[^/]*", "")
+    local dir = block_dir(ctx)
     -- gh is installed with mise, which the Rex server's PATH doesn't include.
     local gh = os.getenv("HOME") .. "/.local/share/mise/shims/gh"
     local r = rex.exec({ gh, "pr", "view", "--web" }, { cwd = dir, timeout = 15 })
@@ -57,17 +69,7 @@ rex.action{
       return
     end
 
-    local res, err = rex.block.call("com.superlogical.terminal", "pwd", { block_id = ctx.block_id })
-    if err ~= nil then error(err, 0) end
-    local dir = res.pwd and res.pwd:gsub("^file://[^/]*", "")
-    if dir == nil then
-      -- Only an interactive shell reports pwd; a pane running a script (such as
-      -- this overview) doesn't, so ask for its foreground process's directory.
-      local proc, perr = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
-      if perr ~= nil then error(perr, 0) end
-      dir = proc.foreground and proc.foreground.cwd
-      if dir == nil then error("can't tell which folder this pane is in", 0) end
-    end
+    local dir = block_dir(ctx)
     local _, werr = rex.call("session.new_layer", {
       session_id = ctx.session_id,
       window_id  = window_id,
@@ -89,10 +91,7 @@ rex.action{
   title    = "Check Out Recent Branch",
   keywords = "git branch checkout switch fbr",
   run      = function(ctx)
-    local res, err = rex.block.call("com.superlogical.terminal", "pwd", { block_id = ctx.block_id })
-    if err ~= nil then error(err, 0) end
-    local dir = res.pwd:gsub("^file://[^/]*", "")
-
+    local dir = block_dir(ctx)
     local r = rex.exec({ "/usr/bin/git", "for-each-ref", "--sort=-committerdate", "refs/heads/",
       "--format=%(refname:short)|%(committerdate:relative)|%(HEAD)" }, { cwd = dir, timeout = 15 })
     if not r.ok then error(r.stderr ~= "" and r.stderr:gsub("%s+$", "") or "git for-each-ref failed", 0) end

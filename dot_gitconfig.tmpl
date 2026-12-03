@@ -1,7 +1,9 @@
 [user]
 	name = Sam Starling
 	email = 42478+samstarling@users.noreply.github.com
+{{- if .signingKey }}
 	signingkey = {{ .signingKey }}
+{{- end }}
 	useConfigOnly = true
 [push]
 	autoSetupRemote = true
@@ -64,7 +66,9 @@
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
+{{- if .signingKey }}
 [commit]
 	gpgsign = true
 [tag]
 	gpgSign = true
+{{- end }}

@@ -1,7 +1,6 @@
 #!/bin/sh
-# Opens the Linear issue for the git branch checked out in $1. Same lookup as
-# the fut linear extension: Linear's linked-branch search, then an ENG-123 style
-# identifier in the branch name.
+# Opens the Linear issue for the git branch checked out in $1: Linear's
+# linked-branch search, then an ENG-123 style identifier in the branch name.
 set -eu
 
 dir=${1:?usage: linear-open.sh DIR}
@@ -10,6 +9,7 @@ case $branch in
   '' | main | master) echo "no feature branch checked out in $dir" >&2; exit 1 ;;
 esac
 
+# The Keychain item keeps the name fut gave it.
 key=$(security find-generic-password -s fut-linear-api-key -w)
 
 graphql() {

@@ -1,11 +1,13 @@
 #!/bin/sh
+# fish_plugins hash: {{ include "dot_config/private_fish/fish_plugins" | sha256sum }}
 set -e
 
-# Install fisher (fish plugin manager) and hydro prompt.
-/opt/homebrew/bin/fish -c '
+# Install the plugins listed in ~/.config/fish/fish_plugins, bootstrapping
+# fisher (the fish plugin manager) first if it isn't installed yet.
+# Homebrew's bin isn't on PATH until config.fish has run once.
+{{ if eq .chezmoi.os "darwin" }}/opt/homebrew/bin/fish{{ else }}fish{{ end }} -c '
     if not functions -q fisher
         curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
-        fisher install jorgebucaran/fisher
     end
-    fisher install jorgebucaran/hydro
+    fisher update
 '

@@ -1,7 +1,9 @@
 brew "fish"
 brew "gnupg"
 brew "pinentry-mac"
-brew "caddy"
 
 cask "zed"
 cask "ghostty"
+cask "linear"
+cask "orbstack"
+cask "android-commandlinetools"

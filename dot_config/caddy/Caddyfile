@@ -1,5 +1,5 @@
-# Local HTTPS hostnames for Semaloop dev servers. Run by `brew services start
-# caddy`; restart it after editing.
+# Local HTTPS hostnames for Semaloop dev servers. launchd runs Caddy at login;
+# `chezmoi apply` restarts it after an edit.
 
 # The API and frontend serve their own mkcert certificates.
 (https_upstream) {
