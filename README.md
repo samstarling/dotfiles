@@ -95,8 +95,9 @@ mise install
 ### 10. Create a signing key in Secretive
 
 Secretive keeps SSH keys in the Secure Enclave and unlocks them with Touch
-ID. `config.fish` points `SSH_AUTH_SOCK` at its agent, and git signs commits
-through it.
+ID. Git signs commits through it via `~/.config/git/secretive-ssh-keygen`,
+which works even in Rex terminals (Rex points `SSH_AUTH_SOCK` at its own
+agent).
 
 Open Secretive, follow its setup (it installs a login item for its agent),
 and create a key. Copy the public key line (`ecdsa-sha2-nistp256 AAAA...`),
@@ -117,6 +118,22 @@ gh ssh-key add /tmp/key.pub --type authentication --title "$(hostname -s)"
 gh ssh-key add /tmp/key.pub --type signing --title "$(hostname -s)"
 ```
 
+So that `ssh` uses Secretive for GitHub, add this to `~/.ssh/config`
+**above** any `Host *` block that sets `IdentityAgent` (such as 1Password's):
+
+```
+Host github.com
+	IdentityAgent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
+```
+
+To use the same key on a Linux machine through Rex, forward Secretive's
+agent to that session from the Mac:
+
+```sh
+rex -S HOST forward ssh-agent --session SESSION \
+    --agent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
+```
+
 ## Linux
 
 The shell, git, editor and mise config work on Linux too; chezmoi skips the
@@ -129,10 +146,9 @@ curl https://mise.run | sh
 ~/.local/bin/mise install
 ```
 
-Answer the signing key prompt with the contents of `~/.ssh/id_ed25519.pub`,
-and add that key to GitHub as a signing key too. `config.fish` starts a
-plain `ssh-agent` (in place of gpg-agent's); load the key once per boot with
-`ssh-add`.
+Answer the signing key prompt with the Mac's Secretive public key and
+forward the agent with Rex (see step 10). Without a forward, `config.fish`
+starts a plain `ssh-agent` (in place of gpg-agent's) for local keys.
 
 [mise]: https://mise.jdx.dev
 [chezmoi]: https://www.chezmoi.io/
