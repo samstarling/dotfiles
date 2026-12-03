@@ -12,6 +12,13 @@ if status is-interactive
     if command -q zoxide
         zoxide init fish | source
     end
+
+    # When gpg-agent is the SSH agent, point pinentry at this terminal,
+    # otherwise ssh-add fails with "agent refused operation".
+    if string match -q '*gpg-agent*' -- "$SSH_AUTH_SOCK"
+        set -gx GPG_TTY (tty)
+        gpg-connect-agent updatestartuptty /bye >/dev/null
+    end
 end
 
 abbr -a gs git status
