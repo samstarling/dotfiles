@@ -118,13 +118,8 @@ gh ssh-key add /tmp/key.pub --type authentication --title "$(hostname -s)"
 gh ssh-key add /tmp/key.pub --type signing --title "$(hostname -s)"
 ```
 
-So that `ssh` uses Secretive for GitHub, add this to `~/.ssh/config`
-**above** any `Host *` block that sets `IdentityAgent` (such as 1Password's):
-
-```
-Host github.com
-	IdentityAgent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
-```
+`~/.ssh/config` sends `github.com` to Secretive and every other host to
+1Password's agent.
 
 To use the same key on a Linux machine through Rex, forward Secretive's
 agent to that session from the Mac:

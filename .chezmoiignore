@@ -6,6 +6,7 @@ README.md
 # macOS-only: Homebrew paths, Keychain, Xcode and Mac apps.
 Library
 .config/caddy
+.ssh/config
 .config/git/secretive-ssh-keygen
 .config/rex
 .config/zed
