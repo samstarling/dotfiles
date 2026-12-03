@@ -1,8 +1,8 @@
 [user]
 	name = Sam Starling
 	email = 42478+samstarling@users.noreply.github.com
-{{- if .signingKey }}
-	signingkey = {{ .signingKey }}
+{{- if .sshSigningKey }}
+	signingkey = "key::{{ .sshSigningKey }}"
 {{- end }}
 	useConfigOnly = true
 [push]
@@ -66,7 +66,11 @@
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
-{{- if .signingKey }}
+{{- if .sshSigningKey }}
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers
 [commit]
 	gpgsign = true
 [tag]

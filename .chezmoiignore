@@ -5,7 +5,6 @@ README.md
 {{ if ne .chezmoi.os "darwin" }}
 # macOS-only: Homebrew paths, Keychain, Xcode and Mac apps.
 Library
-.gnupg/gpg-agent.conf
 .config/caddy
 .config/rex
 .config/zed

@@ -51,13 +51,12 @@ the `run_onchange` fisher/hydro script can fire on the eventual `apply`.
 chezmoi init samstarling --ssh
 ```
 
-When prompted for a GPG signing key, leave it empty: we'll generate one in
+When prompted for an SSH signing key, leave it empty: we'll create one in
 step 10. Commits aren't signed until then.
 
 ### 6. Install homebrew and the Brewfile
 
-Provides `fish`, `gnupg` and `pinentry-mac`, plus the Mac apps this config
-expects. Everything else comes from mise.
+Provides `fish` and [Secretive], plus the Mac apps this config expects. Everything else comes from mise.
 
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -93,42 +92,36 @@ delta, eza, fzf, helix, jq, ripgrep, zoxide, fd, etc).
 mise install
 ```
 
-### 10. Generate a GPG signing key
+### 10. Create a signing key in Secretive
 
-ECC / ED25519:
+Secretive keeps SSH keys in the Secure Enclave and unlocks them with Touch
+ID. `config.fish` points `SSH_AUTH_SOCK` at its agent, and git signs commits
+through it.
+
+Open Secretive, follow its setup (it installs a login item for its agent),
+and create a key. Copy the public key line (`ecdsa-sha2-nistp256 AAAA...`),
+then tell chezmoi about it and re-apply:
 
 ```sh
-gpgconf --kill gpg-agent
-gpg --full-generate-key
+chezmoi edit-config        # set sshSigningKey to the public key line
+chezmoi apply
 ```
 
-Take the key ID (after the slash in the `sec` line) and add the GitHub
-no-reply email as a UID:
+Then add the same public key to GitHub twice: once as an authentication key
+and once as a signing key. GitHub keeps the two lists separate.
 
 ```sh
-gpg --edit-key KEY_ID
-adduid
-save
-```
-
-Tell chezmoi the new key ID and re-apply the gitconfig:
-
-```sh
-chezmoi edit-config        # update signingKey
-chezmoi apply ~/.gitconfig
-```
-
-Then copy the public key and [add it to GitHub](https://github.com/settings/keys):
-
-```sh
-gpg --armor --export KEY_ID | pbcopy
+pbpaste > /tmp/key.pub     # with the public key line still copied
+gh auth refresh -h github.com -s admin:ssh_signing_key
+gh ssh-key add /tmp/key.pub --type authentication --title "$(hostname -s)"
+gh ssh-key add /tmp/key.pub --type signing --title "$(hostname -s)"
 ```
 
 ## Linux
 
 The shell, git, editor and mise config work on Linux too; chezmoi skips the
 macOS-only files and scripts (Homebrew, Caddy, Rex, Zed, Xcode). Install
-`fish` and `gnupg` with the system package manager, then:
+`fish` with the system package manager, then:
 
 ```sh
 curl https://mise.run | sh
@@ -136,6 +129,12 @@ curl https://mise.run | sh
 ~/.local/bin/mise install
 ```
 
+Answer the signing key prompt with the contents of `~/.ssh/id_ed25519.pub`,
+and add that key to GitHub as a signing key too. `config.fish` starts a
+plain `ssh-agent` (in place of gpg-agent's); load the key once per boot with
+`ssh-add`.
+
 [mise]: https://mise.jdx.dev
 [chezmoi]: https://www.chezmoi.io/
 [homebrew]: https://brew.sh
+[Secretive]: https://github.com/maxgoedjen/secretive

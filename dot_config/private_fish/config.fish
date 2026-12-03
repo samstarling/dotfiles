@@ -8,16 +8,27 @@ if test -x ~/.local/bin/mise
     ~/.local/bin/mise activate fish | source
 end
 
+# SSH agent, used for both SSH and git commit signing.
+# macOS: Secretive, which keeps keys in the Secure Enclave.
+# Linux: a plain ssh-agent, unless one was forwarded in over SSH.
+set -l secretive ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
+if test -S $secretive
+    set -gx SSH_AUTH_SOCK $secretive
+else if test (uname) = Linux; and test -n "$XDG_RUNTIME_DIR"
+    if test -z "$SSH_AUTH_SOCK"; or string match -q '*gpg-agent*' -- "$SSH_AUTH_SOCK"
+        set -gx SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.sock
+        # Exit status 2 means no agent is listening on the socket.
+        ssh-add -l >/dev/null 2>&1
+        if test $status -eq 2
+            rm -f $SSH_AUTH_SOCK
+            ssh-agent -a $SSH_AUTH_SOCK >/dev/null
+        end
+    end
+end
+
 if status is-interactive
     if command -q zoxide
         zoxide init fish | source
-    end
-
-    # When gpg-agent is the SSH agent, point pinentry at this terminal,
-    # otherwise ssh-add fails with "agent refused operation".
-    if string match -q '*gpg-agent*' -- "$SSH_AUTH_SOCK"
-        set -gx GPG_TTY (tty)
-        gpg-connect-agent updatestartuptty /bye >/dev/null
     end
 end
 

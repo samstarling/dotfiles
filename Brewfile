@@ -1,7 +1,6 @@
 brew "fish"
-brew "gnupg"
-brew "pinentry-mac"
 
+cask "secretive"
 cask "zed"
 cask "ghostty"
 cask "linear"
