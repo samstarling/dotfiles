@@ -1,7 +1,7 @@
 [user]
 	name = Sam Starling
 	email = 42478+samstarling@users.noreply.github.com
-{{- if .sshSigningKey }}
+{{- if index . "sshSigningKey" }}
 	signingkey = "key::{{ .sshSigningKey }}"
 {{- end }}
 	useConfigOnly = true
@@ -66,7 +66,7 @@
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
-{{- if .sshSigningKey }}
+{{- if index . "sshSigningKey" }}
 [gpg]
 	format = ssh
 [gpg "ssh"]
