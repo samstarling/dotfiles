@@ -106,12 +106,11 @@ local function resolved(path)
   return (path:gsub("/+$", ""))
 end
 
--- Matching sessions, oldest first: session IDs are ordered by creation time.
-local function worktree_sessions(ctx, path)
-  local root = resolved(path)
+-- Each session's ID and its first pane's folder.
+local function session_folders(ctx)
   local list, err = rex.call("session.list")
   if err ~= nil then error(err, 0) end
-  local found = {}
+  local out = {}
   for _, s in ipairs(list.sessions or {}) do
     local id = s.session_id
     -- Reading another session's panes needs this connection attached to it.
@@ -122,8 +121,22 @@ local function worktree_sessions(ctx, path)
       local proc = block and rex.call("block.method", { session_id = id, block_id = block, method = "process" })
       local cwd = proc and proc.foreground and proc.foreground.cwd
       if id ~= ctx.session_id then rex.call("session.detach", { session_id = id }) end
-      if cwd ~= nil and (cwd == root or cwd:sub(1, #root + 1) == root .. "/") then found[#found + 1] = id end
+      if cwd ~= nil then out[#out + 1] = { id = id, cwd = cwd } end
     end
+  end
+  return out
+end
+
+local function inside(dir, root)
+  return dir == root or dir:sub(1, #root + 1) == root .. "/"
+end
+
+-- Matching sessions, oldest first: session IDs are ordered by creation time.
+local function worktree_sessions(ctx, path)
+  local root = resolved(path)
+  local found = {}
+  for _, s in ipairs(session_folders(ctx)) do
+    if inside(s.cwd, root) then found[#found + 1] = s.id end
   end
   table.sort(found)
   return found
@@ -194,33 +207,66 @@ rex.action{
   end,
 }
 
+-- Lists the pane's repository's worktrees, most recently committed first,
+-- and goes to the chosen one's session. The primary worktree is left out, as
+-- in the Worktrunk hook.
 rex.action{
-  name     = "branch_checkout",
-  title    = "Check Out Recent Branch",
-  keywords = "git branch checkout switch fbr",
+  name     = "worktree_switch",
+  title    = "Switch Worktree",
+  keywords = "worktrunk worktree session switch branch",
   run      = function(ctx)
     local dir = block_dir(ctx)
-    local r = rex.exec({ "/usr/bin/git", "for-each-ref", "--sort=-committerdate", "refs/heads/",
-      "--format=%(refname:short)|%(committerdate:relative)|%(HEAD)" }, { cwd = dir, timeout = 15 })
-    if not r.ok then error(r.stderr ~= "" and r.stderr:gsub("%s+$", "") or "git for-each-ref failed", 0) end
+    local git = function(argv)
+      local r = rex.exec(argv, { cwd = dir, timeout = 15 })
+      if not r.ok then error(r.stderr ~= "" and r.stderr:gsub("%s+$", "") or "git failed", 0) end
+      return r.stdout
+    end
 
-    local items = {}
-    for line in r.stdout:gmatch("[^\n]+") do
-      local name, when, head = line:match("^(.-)|(.-)|(.*)$")
-      if #items < 2000 then
-        items[#items + 1] = { id = name, icon = "branch", detail = when,
-          subtitle = head == "*" and "current branch" or nil }
+    local trees = {}
+    for entry in (git({ "/usr/bin/git", "worktree", "list", "--porcelain" }) .. "\n"):gmatch("(.-)\n\n") do
+      local path = entry:match("^worktree ([^\n]+)")
+      if path ~= nil and not entry:find("\nprunable") then
+        trees[#trees + 1] = { path = path, branch = entry:match("\nbranch refs/heads/([^\n]+)") }
       end
     end
+    table.remove(trees, 1)
 
-    local branch, reason = rex.ui.pick{ title = "Check out branch", placeholder = "Filter branches", items = items }
-    if branch == nil then
-      if reason == "cancelled" then return end
-      error("branch picker: " .. tostring(reason), 0)
+    local dates = {}
+    for line in git({ "/usr/bin/git", "for-each-ref", "refs/heads/",
+      "--format=%(refname:short)|%(committerdate:unix)|%(committerdate:relative)" }):gmatch("[^\n]+") do
+      local name, unix, when = line:match("^(.-)|(.-)|(.*)$")
+      dates[name] = { unix = tonumber(unix), when = when }
+    end
+    table.sort(trees, function(a, b)
+      local da, db = a.branch and dates[a.branch], b.branch and dates[b.branch]
+      return (da and da.unix or 0) > (db and db.unix or 0)
+    end)
+
+    local open = session_folders(ctx)
+    local items = {}
+    for _, t in ipairs(trees) do
+      if #items >= 2000 then break end
+      local has_session = false
+      for _, s in ipairs(open) do
+        if inside(s.cwd, t.path) then has_session = true end
+      end
+      local when = t.branch and dates[t.branch] and dates[t.branch].when
+      items[#items + 1] = {
+        id       = t.path,
+        title    = t.path:match("([^/]+)$"),
+        subtitle = t.branch or "detached",
+        icon     = has_session and "terminal" or "branch",
+        detail   = has_session and (when and "session · " .. when or "session") or when,
+      }
     end
 
-    local co = rex.exec({ "/usr/bin/git", "checkout", branch }, { cwd = dir, timeout = 30 })
-    if not co.ok then error((co.stderr:gsub("%s+$", "")), 0) end
+    local path, reason = rex.ui.pick{ title = "Switch worktree", placeholder = "Filter worktrees", items = items }
+    if path == nil then
+      if reason == "cancelled" then return end
+      error("worktree picker: " .. tostring(reason), 0)
+    end
+    local _, err = rex.invoke("worktree_session", { path = path })
+    if err ~= nil then error(err, 0) end
   end,
 }
 
@@ -228,4 +274,4 @@ rex.action{
 rex.bind("alt+cmd+l", "linear_open")
 rex.bind("alt+cmd+g", "github_pr_open")
 rex.bind("alt+cmd+w", "worktrees_open")
-rex.bind("alt+cmd+b", "branch_checkout")
+rex.bind("alt+cmd+b", "worktree_switch")
