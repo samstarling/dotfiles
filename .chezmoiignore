@@ -1,5 +1,6 @@
 mise.toml
 Brewfile
+Brewfile.semaloop
 README.md
 
 {{ if ne .chezmoi.os "darwin" }}
@@ -16,4 +17,5 @@ Library
 # Semaloop work laptop only.
 .config/caddy
 .config/fish/functions/claude-aws.fish
+.config/fish/conf.d/android.fish
 {{ end }}

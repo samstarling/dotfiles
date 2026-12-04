@@ -56,9 +56,9 @@ step 10. Commits aren't signed until then.
 
 It also asks which employer the machine is for. Pick `semaloop` on the work
 laptop to get the Semaloop-only config (Caddy for `*.semaloop.localhost`,
-`claude-aws`, the Tailscale SSH host and mise's trusted project paths), or
-`none` anywhere else. To change it later, set `employer` with
-`chezmoi edit-config` and re-apply.
+`claude-aws`, the Tailscale SSH host, Android and iOS tooling and mise's
+trusted project paths), or `none` anywhere else. To change it later, set
+`employer` with `chezmoi edit-config` and re-apply.
 
 ### 6. Install homebrew and the Brewfile
 

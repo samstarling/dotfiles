@@ -1,0 +1,2 @@
+# Installed as well as Brewfile when employer is semaloop.
+cask "android-commandlinetools"

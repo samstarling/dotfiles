@@ -1,6 +1,9 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/bin/sh
-# Brewfile hash: {{ include "Brewfile" | sha256sum }}
+# Brewfile hash: {{ include "Brewfile" | sha256sum }} {{ include "Brewfile.semaloop" | sha256sum }}
 set -e
 /opt/homebrew/bin/brew bundle install --file "{{ .chezmoi.sourceDir }}/Brewfile"
+{{- if eq (get . "employer") "semaloop" }}
+/opt/homebrew/bin/brew bundle install --file "{{ .chezmoi.sourceDir }}/Brewfile.semaloop"
+{{- end }}
 {{ end -}}

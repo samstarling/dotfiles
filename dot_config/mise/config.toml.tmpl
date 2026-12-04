@@ -15,7 +15,6 @@ helix = "latest"
 jq = "latest"
 kubectx = "latest"
 node = "24.14.1"
-"npm:go-ios" = "1.0.188"
 ripgrep = "latest"
 rust = "latest"
 turbo = "latest"
@@ -24,6 +23,8 @@ zoxide = "latest"
 {{- if eq (get . "employer") "semaloop" }}
 # Semaloop: local HTTPS for dev servers (see ~/.config/caddy/Caddyfile).
 caddy = "latest"
+# Semaloop: iOS device tooling.
+"npm:go-ios" = "1.0.188"
 
 [settings]
 trusted_config_paths = [
