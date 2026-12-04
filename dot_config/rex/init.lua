@@ -86,17 +86,55 @@ rex.action{
   end,
 }
 
--- One session per worktree, labelled with the worktree's folder name: the
--- branch in a worktree can change, but its folder doesn't. A renamed session
--- no longer matches, so the next switch opens a fresh one.
-local function worktree_session_find(path)
-  local label = path:gsub("/+$", ""):match("([^/]+)$")
+-- One session per worktree, found by where its first pane's program runs
+-- rather than by label, so renaming a session doesn't lose it and an
+-- unrelated session with the same name never matches. The program keeps
+-- reporting its folder after the worktree is deleted.
+local function first_block(view)
+  for _, win in ipairs(view.windows or {}) do
+    for _, layer in ipairs(win.layers) do
+      if layer.kind == "tiled" and layer.blocks and layer.blocks[1] then return layer.blocks[1].block_id end
+    end
+  end
+end
+
+-- Pane folders come back with symlinks resolved. A removed worktree can't be
+-- resolved, so it keeps the spelling it was given.
+local function resolved(path)
+  local r = rex.exec({ "/bin/realpath", path }, { timeout = 5 })
+  if r ~= nil and r.ok then return (r.stdout:gsub("%s+$", "")) end
+  return (path:gsub("/+$", ""))
+end
+
+-- Matching sessions, oldest first: session IDs are ordered by creation time.
+local function worktree_sessions(ctx, path)
+  local root = resolved(path)
   local list, err = rex.call("session.list")
   if err ~= nil then error(err, 0) end
+  local found = {}
   for _, s in ipairs(list.sessions or {}) do
-    if s.label == label then return s.session_id, label end
+    local id = s.session_id
+    -- Reading another session's panes needs this connection attached to it.
+    local _, aerr = rex.call("session.attach", { session_id = id })
+    if aerr == nil then
+      local view = rex.call("session.view", { session_id = id })
+      local block = view and first_block(view)
+      local proc = block and rex.call("block.method", { session_id = id, block_id = block, method = "process" })
+      local cwd = proc and proc.foreground and proc.foreground.cwd
+      if id ~= ctx.session_id then rex.call("session.detach", { session_id = id }) end
+      if cwd ~= nil and (cwd == root or cwd:sub(1, #root + 1) == root .. "/") then found[#found + 1] = id end
+    end
   end
-  return nil, label
+  table.sort(found)
+  return found
+end
+
+local function session_destroy(ctx, id)
+  local _, aerr = rex.call("session.attach", { session_id = id })
+  if aerr ~= nil then return aerr end
+  local _, err = rex.call("session.destroy", { session_id = id })
+  if err ~= nil and id ~= ctx.session_id then rex.call("session.detach", { session_id = id }) end
+  return err
 end
 
 rex.action{
@@ -105,11 +143,11 @@ rex.action{
   keywords = "worktrunk worktree session claude",
   args     = { path = "string" },
   run      = function(ctx, args)
-    local id, label = worktree_session_find(args.path)
+    local id = worktree_sessions(ctx, args.path)[1]
     local created = id == nil
     if created then
       local s, err = rex.call("session.create", {
-        label           = label,
+        label           = resolved(args.path):match("([^/]+)$"),
         initial_windows = { { layout = { block = {
           flavor  = "com.superlogical.terminal.shell",
           options = { cwd = args.path, command = { "claude" } },
@@ -117,25 +155,42 @@ rex.action{
       })
       if err ~= nil then error(err, 0) end
       id = s.session_id
+      -- Two switches at once can both find nothing and both create. Each then
+      -- sees the other, and the newer one closes itself.
+      local oldest = worktree_sessions(ctx, args.path)[1]
+      if oldest ~= nil and oldest < id then
+        local derr = session_destroy(ctx, id)
+        if derr ~= nil then error(derr, 0) end
+        id, created = oldest, false
+      end
     end
     rex.client.queue("session.select", { session_id = id })
     return { session_id = id, created = created }
   end,
 }
 
+-- Runs before removal. Closing straight away would kill a `wt remove` run from
+-- the worktree's own session, so a detached watcher closes the sessions once
+-- the folder is gone, or gives up after ten minutes if removal failed.
+local rex_bin = os.getenv("HOME") .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+local close_when_gone = [[
+rex=$1 dir=$2; shift 2
+i=0; while [ -e "$dir" ]; do i=$((i + 1)); [ $i -gt 600 ] && exit 0; sleep 1; done
+for s; do "$rex" api call -s "$s" session.destroy "{\"session_id\":\"$s\"}"; done
+]]
+
 rex.action{
   name  = "worktree_session_close",
   title = "Close Worktree Session",
   args  = { path = "string" },
   run   = function(ctx, args)
-    local id = worktree_session_find(args.path)
-    if id == nil then return { closed = false } end
-    -- The server only destroys a session this connection is attached to.
-    local _, aerr = rex.call("session.attach", { session_id = id })
-    if aerr ~= nil then error(aerr, 0) end
-    local _, err = rex.call("session.destroy", { session_id = id })
+    local ids = worktree_sessions(ctx, args.path)
+    if #ids == 0 then return { closing = 0 } end
+    local argv = { "/bin/sh", "-c", close_when_gone, "sh", rex_bin, args.path }
+    for _, id in ipairs(ids) do argv[#argv + 1] = id end
+    local _, err = rex.exec.start(argv, { detach = true, stdout = false, stderr = false })
     if err ~= nil then error(err, 0) end
-    return { closed = true }
+    return { closing = #ids }
   end,
 }
 
