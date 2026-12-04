@@ -1,3 +1,4 @@
+brew "btop"
 brew "fish"
 
 cask "secretive"

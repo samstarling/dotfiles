@@ -56,7 +56,7 @@ step 10. Commits aren't signed until then.
 
 ### 6. Install homebrew and the Brewfile
 
-Provides `fish` and [Secretive], plus the Mac apps this config expects. Everything else comes from mise.
+Provides `fish`, `btop` and [Secretive], plus the Mac apps this config expects. Everything else comes from mise.
 
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -85,7 +85,7 @@ certificates.
 
 ### 9. Install remaining mise tools
 
-The applied `~/.config/mise/config.toml` pins everything else (bat, btop,
+The applied `~/.config/mise/config.toml` pins everything else (bat,
 delta, eza, fzf, helix, jq, ripgrep, zoxide, fd, etc).
 
 ```sh
@@ -133,7 +133,7 @@ rex -S HOST forward ssh-agent --session SESSION \
 
 The shell, git, editor and mise config work on Linux too; chezmoi skips the
 macOS-only files and scripts (Homebrew, Caddy, Rex, Zed, Xcode). Install
-`fish` with the system package manager, then:
+`fish` and `btop` with the system package manager, then:
 
 ```sh
 curl https://mise.run | sh
