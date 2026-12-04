@@ -86,6 +86,59 @@ rex.action{
   end,
 }
 
+-- One session per worktree, labelled with the worktree's folder name: the
+-- branch in a worktree can change, but its folder doesn't. A renamed session
+-- no longer matches, so the next switch opens a fresh one.
+local function worktree_session_find(path)
+  local label = path:gsub("/+$", ""):match("([^/]+)$")
+  local list, err = rex.call("session.list")
+  if err ~= nil then error(err, 0) end
+  for _, s in ipairs(list.sessions or {}) do
+    if s.label == label then return s.session_id, label end
+  end
+  return nil, label
+end
+
+rex.action{
+  name     = "worktree_session",
+  title    = "Open Worktree Session",
+  keywords = "worktrunk worktree session claude",
+  args     = { path = "string" },
+  run      = function(ctx, args)
+    local id, label = worktree_session_find(args.path)
+    local created = id == nil
+    if created then
+      local s, err = rex.call("session.create", {
+        label           = label,
+        initial_windows = { { layout = { block = {
+          flavor  = "com.superlogical.terminal.shell",
+          options = { cwd = args.path, command = { "claude" } },
+        } } } },
+      })
+      if err ~= nil then error(err, 0) end
+      id = s.session_id
+    end
+    rex.client.queue("session.select", { session_id = id })
+    return { session_id = id, created = created }
+  end,
+}
+
+rex.action{
+  name  = "worktree_session_close",
+  title = "Close Worktree Session",
+  args  = { path = "string" },
+  run   = function(ctx, args)
+    local id = worktree_session_find(args.path)
+    if id == nil then return { closed = false } end
+    -- The server only destroys a session this connection is attached to.
+    local _, aerr = rex.call("session.attach", { session_id = id })
+    if aerr ~= nil then error(aerr, 0) end
+    local _, err = rex.call("session.destroy", { session_id = id })
+    if err ~= nil then error(err, 0) end
+    return { closed = true }
+  end,
+}
+
 rex.action{
   name     = "branch_checkout",
   title    = "Check Out Recent Branch",

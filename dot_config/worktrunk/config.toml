@@ -393,8 +393,11 @@
 
 [projects."github.com/semaloop/Semaloop"]
 worktree-path = "{{ repo_path }}/../{{ branch | sanitize }}"
-post-start.rex = """
-sid=$(rex new '{{ branch | sanitize }}' -c '{{ worktree_path }}' --json -- claude | jq -r .session_id) \
-  && rex do session.select session_id="$sid"
+# Rex actions from ~/.config/rex/init.lua: each worktree but the primary gets a
+# session running Claude, focused on every switch. Closing it after removal
+# rather than before keeps a `wt remove` run from that session alive.
+post-switch.rex = """
+[ '{{ worktree_path }}' = '{{ primary_worktree_path }}' ] \
+  || rex do worktree_session path='{{ worktree_path }}'
 """
-pre-remove.rex = "rex kill '{{ branch | sanitize }}' || true"
+post-remove.rex = "rex do worktree_session_close path='{{ worktree_path }}'"
