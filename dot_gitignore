@@ -1,6 +1,5 @@
 .playwright-mcp
 **/__pycache__
-**/paseo.json
 .mcp.json
 .tool-versions
 .DS_Store
@@ -10,7 +9,5 @@ mise.local.toml
 *.tfstate
 *.tfstate.*
 .terraform
-.build
-Package.resolved
 **/.claude/settings.local.json
 **/.claude/worktrees
