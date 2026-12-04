@@ -1,4 +1,4 @@
-{{ if eq .chezmoi.os "darwin" -}}
+{{ if and (eq .chezmoi.os "darwin") (eq (get . "employer") "semaloop") -}}
 #!/bin/sh
 # Caddyfile hash: {{ include "dot_config/caddy/Caddyfile" | sha256sum }}
 # Runs Caddy at login with launchd. The service is defined in

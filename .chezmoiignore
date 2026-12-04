@@ -11,3 +11,9 @@ Library
 .config/rex
 .config/zed
 {{ end }}
+
+{{ if ne (get . "employer") "semaloop" }}
+# Semaloop work laptop only.
+.config/caddy
+.config/fish/functions/claude-aws.fish
+{{ end }}

@@ -1,2 +1,6 @@
+{{- /* Which job this machine is for, or "none". Templates read it with
+       `get . "employer"` so configs made before it existed still work. */ -}}
+{{- $employer := promptChoiceOnce . "employer" "Which employer is this machine for" (list "none" "semaloop") "none" -}}
 [data]
     sshSigningKey = "{{ promptStringOnce . "sshSigningKey" "SSH signing public key (ssh-ed25519 AAAA..., blank to skip)" }}"
+    employer = {{ $employer | quote }}

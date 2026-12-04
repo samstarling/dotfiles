@@ -1,7 +1,6 @@
 [tools]
 bat = "latest"
 bun = "latest"
-caddy = "latest"
 "cargo:qrrs" = "latest"
 chezmoi = "latest"
 delta = "latest"
@@ -22,10 +21,13 @@ rust = "latest"
 turbo = "latest"
 worktrunk = "latest"
 zoxide = "latest"
-
+{{- if eq (get . "employer") "semaloop" }}
+# Semaloop: local HTTPS for dev servers (see ~/.config/caddy/Caddyfile).
+caddy = "latest"
 
 [settings]
 trusted_config_paths = [
     "~/Development/semaloop",
     "~/conductor/workspaces/Semaloop",
 ]
+{{- end }}
