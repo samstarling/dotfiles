@@ -42,7 +42,7 @@ rex.action{
 rex.action{
   name     = "worktrees_open",
   title    = "Toggle Worktree Overview",
-  keywords = "worktrunk worktrees wt list ci pr dashboard",
+  keywords = "worktrees git branches dashboard",
   run      = function(ctx)
     -- Toggle: a second press closes the popover the first one opened.
     local view, verr = rex.call("session.view", { session_id = ctx.session_id })
