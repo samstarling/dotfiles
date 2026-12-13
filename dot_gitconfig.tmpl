@@ -1,7 +1,12 @@
 [user]
 	name = Sam Starling
 	email = 42478+samstarling@users.noreply.github.com
-{{- if index . "sshSigningKey" }}
+{{- /* A machine whose signing key is a file (the dev box, which has no agent
+       when reached from iOS) sets sshSigningKeyFile to its private key. Else
+       the key comes from the agent. */ -}}
+{{- if index . "sshSigningKeyFile" }}
+	signingkey = {{ .sshSigningKeyFile }}
+{{- else if index . "sshSigningKey" }}
 	signingkey = "key::{{ .sshSigningKey }}"
 {{- end }}
 	useConfigOnly = true
