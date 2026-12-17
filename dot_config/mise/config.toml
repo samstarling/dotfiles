@@ -14,22 +14,15 @@ ripgrep = "latest"
 worktrunk = "latest"
 zoxide = "latest"
 
-[bootstrap.packages."macos-app:ghostty"]
-version = "1.4.0"
-url = "https://release.files.ghostty.org/1.4.0/Ghostty.dmg"
-sha256 = "3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8"
-artifact = "Ghostty.app"
-os = "macos/arm64"
-
 [bootstrap.packages."macos-app:linear"]
 cask = "linear"
 os = "macos"
 
-[bootstrap.packages."macos-app:orbstack"]
-version = "2.2.5"
-url = "https://cdn-updates.orbstack.dev/arm64/OrbStack_v2.2.5_21124_arm64.dmg"
-sha256 = "f2b887d26a21e0a12147eb005297782794b26f461f77c6b9cdfb57f576ad5e6d"
-artifact = "OrbStack.app"
+[bootstrap.packages."macos-app:rex"]
+version = "1.0.1"
+url = "https://dl.superlogical.com/public/rex-app/stable/Rex-1.0.1-2429.dmg"
+sha256 = "e565863659465119fcdc2e21950b0a252445d8897adab23e090ad527d1c80ca3"
+artifact = "Rex.app"
 os = "macos/arm64"
 
 [bootstrap.packages."macos-app:secretive"]

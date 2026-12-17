@@ -3,11 +3,8 @@ README.md
 
 {{ if ne .chezmoi.os "darwin" }}
 # macOS-only: Keychain, Xcode and Mac apps.
-.local/bin/orb
-.local/bin/orbctl
+.local/bin/rex
 .local/bin/zed
-.config/fish/completions/ghostty.fish
-.config/fish/completions/orbctl.fish
 .config/fish/completions/zed.fish
 Library
 .ssh/config

@@ -55,7 +55,3 @@ function fish_prompt --description "Hydro, truncated"
     set -l git (string replace --regex --all -- $pat '$1… ' $$_hydro_git)
     echo -e -n "$_hydro_color_start$hydro_symbol_start$hydro_color_normal$_hydro_color_pwd$pwd$hydro_color_normal $_hydro_color_git$git$hydro_color_normal$_hydro_color_duration$_hydro_cmd_duration$hydro_color_normal$_hydro_status$hydro_color_normal "
 end
-
-# Added by OrbStack: command-line tools and integration
-# This won't be added again if you remove it.
-source ~/.orbstack/shell/init2.fish 2>/dev/null || :

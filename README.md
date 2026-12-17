@@ -90,9 +90,9 @@ On an existing Mac, add `--dry-run` to the last command first. Mise
 refuses to replace apps it doesn't manage. Applying the dotfiles alone
 leaves those apps in place.
 
-Linear and [Secretive] use the cask catalogue. For Ghostty, OrbStack and
-Zed, update the version, download URL and SHA-256 together when changing
-the installer. Chezmoi links their commands and completions into place.
+Linear and [Secretive] use the cask catalogue. For Rex and Zed,
+update the version, download URL and SHA-256 together when changing
+the installer. Chezmoi links both commands into `~/.local/bin`.
 
 ### 10. Create a signing key in Secretive
 
