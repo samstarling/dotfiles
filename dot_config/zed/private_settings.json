@@ -80,9 +80,6 @@
   "buffer_font_family": "Iosevka",
   "terminal": {
     "show_count_badge": false,
-    "shell": {
-      "program": "/opt/homebrew/bin/fish",
-    },
   },
   "ui_font_family": ".ZedSans",
   "ui_font_size": 15,

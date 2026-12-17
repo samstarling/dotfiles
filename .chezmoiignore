@@ -1,9 +1,14 @@
 mise.toml
-Brewfile
 README.md
 
 {{ if ne .chezmoi.os "darwin" }}
-# macOS-only: Homebrew paths, Keychain, Xcode and Mac apps.
+# macOS-only: Keychain, Xcode and Mac apps.
+.local/bin/orb
+.local/bin/orbctl
+.local/bin/zed
+.config/fish/completions/ghostty.fish
+.config/fish/completions/orbctl.fish
+.config/fish/completions/zed.fish
 Library
 .ssh/config
 .config/git/secretive-ssh-keygen

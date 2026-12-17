@@ -1,8 +1,8 @@
 # dotfiles
 
-Configuration for my computer, managed by [mise], [chezmoi] and [homebrew].
+Configuration for my computer, managed by [mise] and [chezmoi].
 
-## Fresh machine setup
+## Fresh Mac setup (Apple silicon)
 
 ### 1. Xcode command-line tools
 
@@ -14,14 +14,12 @@ xcode-select --install
 
 ### 2. Bootstrap mise
 
-Install the binary and activate it for the current session.
+Install mise and add it to the current session's path.
 
 ```sh
-curl https://mise.run | sh
-eval "$(~/.local/bin/mise activate zsh)"
+curl -fsSL https://mise.run | sh
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 ```
-
-We'll `chsh` to `fish` later on: this is just here for bootstrapping.
 
 ### 3. Install prerequisites
 
@@ -43,9 +41,7 @@ gh auth login
 
 ### 5. Clone the dotfiles
 
-`init` without `--apply` clones the repo to `~/.local/share/chezmoi` but
-doesn't run any scripts — we need fish (from homebrew) installed first so
-the `run_onchange` fisher/hydro script can fire on the eventual `apply`.
+Clone first. The Fish plugin installer runs during `chezmoi apply`.
 
 ```sh
 chezmoi init samstarling --ssh
@@ -54,42 +50,49 @@ chezmoi init samstarling --ssh
 When prompted for an SSH signing key, leave it empty: we'll create one in
 step 10. Commits aren't signed until then.
 
-### 6. Install homebrew and the Brewfile
+### 6. Install Fish
 
-Provides `fish`, `btop` and [Secretive], plus the Mac apps this config expects. Everything else comes from mise.
-
-```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-/opt/homebrew/bin/brew bundle --file ~/.local/share/chezmoi/Brewfile
-```
-
-### 7. Set fish as the default shell
+Run the [official macOS installer](https://fishshell.com/). Check that
+the new shell works before changing your login shell.
 
 ```sh
-echo /opt/homebrew/bin/fish | sudo tee -a /etc/shells
-chsh -s /opt/homebrew/bin/fish
+/usr/local/bin/fish --version
 ```
 
-Then, start a fresh terminal to switch to `fish`.
+### 7. Set Fish as the default shell
+
+```sh
+grep -qxF /usr/local/bin/fish /etc/shells || echo /usr/local/bin/fish | sudo tee -a /etc/shells
+chsh -s /usr/local/bin/fish
+```
 
 ### 8. Apply chezmoi
 
-Fish has no mise on its path until this apply installs `config.fish`, so
-call it by its full path. The first apply also downloads the Iosevka font
-(about 130 MB).
+Stay in the same terminal. The first apply downloads the Iosevka font
+(about 130 MB) and installs Fish plugins.
 
 ```sh
-~/.local/bin/mise exec chezmoi -- chezmoi apply
+chezmoi apply
 ```
 
-### 9. Install remaining mise tools
+### 9. Install tools and Mac apps
 
-The applied `~/.config/mise/config.toml` pins everything else (bat,
-delta, eza, fzf, helix, jq, ripgrep, zoxide, fd, etc).
+From your home directory, install the tools and apps in
+`~/.config/mise/config.toml`, then open a new terminal.
 
 ```sh
+cd ~
 mise install
+mise bootstrap packages apply --manager macos-app
 ```
+
+On an existing Mac, add `--dry-run` to the last command first. Mise
+refuses to replace apps it doesn't manage. Applying the dotfiles alone
+leaves those apps in place.
+
+Linear and [Secretive] use the cask catalogue. For Ghostty, OrbStack and
+Zed, update the version, download URL and SHA-256 together when changing
+the installer. Chezmoi links their commands and completions into place.
 
 ### 10. Create a signing key in Secretive
 
@@ -131,8 +134,8 @@ rex -S HOST forward ssh-agent --session SESSION \
 ## Linux
 
 The shell, git, editor and mise config work on Linux too; chezmoi skips the
-macOS-only files and scripts (Homebrew, Rex, Zed, Xcode). Install
-`fish` and `btop` with the system package manager, then:
+macOS-only files and scripts (Rex, Zed, Xcode). Install
+`fish` with the system package manager, then:
 
 ```sh
 curl https://mise.run | sh
@@ -146,5 +149,4 @@ starts a plain `ssh-agent` (in place of gpg-agent's) for local keys.
 
 [mise]: https://mise.jdx.dev
 [chezmoi]: https://www.chezmoi.io/
-[homebrew]: https://brew.sh
 [Secretive]: https://github.com/maxgoedjen/secretive

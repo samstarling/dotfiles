@@ -4,8 +4,7 @@ set -e
 
 # Install the plugins listed in ~/.config/fish/fish_plugins, bootstrapping
 # fisher (the fish plugin manager) first if it isn't installed yet.
-# Homebrew's bin isn't on PATH until config.fish has run once.
-{{ if eq .chezmoi.os "darwin" }}/opt/homebrew/bin/fish{{ else }}fish{{ end }} -c '
+{{ if eq .chezmoi.os "darwin" }}/usr/local/bin/fish{{ else }}fish{{ end }} -c '
     if not functions -q fisher
         curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
     end
