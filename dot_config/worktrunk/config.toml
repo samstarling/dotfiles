@@ -390,17 +390,3 @@
 # ## Hooks
 #
 # See `wt hook` (https://worktrunk.dev/hook/) for hook types, execution order, template variables, and examples. User hooks apply to all projects; project hooks (https://worktrunk.dev/config/#project-configuration) apply only to that repository.
-
-[projects."github.com/semaloop/Semaloop"]
-worktree-path = "{{ repo_path }}/../{{ branch | sanitize }}"
-# Rex actions from ~/.config/rex/init.lua: each worktree but the primary gets a
-# session running Claude, focused on every switch, and closed once the worktree
-# is gone.
-# Worktrunk shell-quotes template values itself, so they stay unquoted here.
-post-switch.rex = """
-[ "$(realpath {{ worktree_path }})" = "$(realpath {{ primary_worktree_path }})" ] \
-  || rex do worktree_session path={{ worktree_path }}
-"""
-# Before removal, while the sessions' programs still report the worktree's
-# path: Worktrunk moves it into the trash first, and they follow it there.
-pre-remove.rex = "rex do worktree_session_close path={{ worktree_path }}"

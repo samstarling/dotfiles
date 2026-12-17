@@ -54,12 +54,6 @@ chezmoi init samstarling --ssh
 When prompted for an SSH signing key, leave it empty: we'll create one in
 step 10. Commits aren't signed until then.
 
-It also asks which employer the machine is for. Pick `semaloop` on the work
-laptop to get the Semaloop-only config (Caddy for `*.semaloop.localhost`,
-`claude-aws`, the Tailscale SSH host, Android and iOS tooling and mise's
-trusted project paths), or `none` anywhere else. To change it later, set
-`employer` with `chezmoi edit-config` and re-apply.
-
 ### 6. Install homebrew and the Brewfile
 
 Provides `fish`, `btop` and [Secretive], plus the Mac apps this config expects. Everything else comes from mise.
@@ -82,8 +76,7 @@ Then, start a fresh terminal to switch to `fish`.
 
 Fish has no mise on its path until this apply installs `config.fish`, so
 call it by its full path. The first apply also downloads the Iosevka font
-(about 130 MB). On the Semaloop laptop it also starts Caddy and asks for your
-password to trust its local certificates.
+(about 130 MB).
 
 ```sh
 ~/.local/bin/mise exec chezmoi -- chezmoi apply
@@ -138,7 +131,7 @@ rex -S HOST forward ssh-agent --session SESSION \
 ## Linux
 
 The shell, git, editor and mise config work on Linux too; chezmoi skips the
-macOS-only files and scripts (Homebrew, Caddy, Rex, Zed, Xcode). Install
+macOS-only files and scripts (Homebrew, Rex, Zed, Xcode). Install
 `fish` and `btop` with the system package manager, then:
 
 ```sh

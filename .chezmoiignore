@@ -1,22 +1,13 @@
 mise.toml
 Brewfile
-Brewfile.semaloop
 README.md
 
 {{ if ne .chezmoi.os "darwin" }}
 # macOS-only: Homebrew paths, Keychain, Xcode and Mac apps.
 Library
-.config/caddy
 .ssh/config
 .config/git/secretive-ssh-keygen
 .config/rex
 .config/worktrunk
 .config/zed
-{{ end }}
-
-{{ if ne (get . "employer") "semaloop" }}
-# Semaloop work laptop only.
-.config/caddy
-.config/fish/functions/claude-aws.fish
-.config/fish/conf.d/android.fish
 {{ end }}
