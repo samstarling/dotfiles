@@ -1,0 +1,20 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# Font source: {{ include ".chezmoiexternal.toml.tmpl" | sha256sum }}
+set -e
+
+# Copying the collection into Library/Fonts can leave it unregistered.
+swift - <<'SWIFT'
+import CoreText
+import Foundation
+
+let font = URL(fileURLWithPath: NSHomeDirectory() + "/Library/Fonts/Iosevka.ttc") as CFURL
+if CTFontManagerGetScopeForURL(font) != .persistent {
+    var error: Unmanaged<CFError>?
+    if !CTFontManagerRegisterFontsForURL(font, .persistent, &error) {
+        if let error = error?.takeRetainedValue() { throw error }
+        exit(1)
+    }
+}
+SWIFT
+{{ end -}}
