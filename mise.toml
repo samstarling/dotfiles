@@ -1,5 +1,5 @@
 [tools]
-shellcheck = "latest"
+shellcheck = "0.12.0"
 
 [tasks.lint]
 description = "Shellcheck the chezmoi scripts (renders templates first)"
