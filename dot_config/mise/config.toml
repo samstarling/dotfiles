@@ -15,10 +15,6 @@ ripgrep = "16.0.0"
 worktrunk = "0.85.1"
 zoxide = "0.11.0"
 
-[bootstrap.packages."macos-app:linear"]
-cask = "linear"
-os = "macos"
-
 [bootstrap.packages."macos-app:raycast"]
 cask = "raycast"
 os = "macos"

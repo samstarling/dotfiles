@@ -102,7 +102,7 @@ Edit `dot_config/mise/config.toml`, then run `chezmoi apply` and
 with that file. Fish follows `latest` so the login path survives upgrades.
 Switch to `/bin/zsh` before uninstalling Fish or mise.
 
-Linear and [Secretive] use the cask catalogue. For Rex and Zed, update
+Raycast and [Secretive] use the cask catalogue. For Rex and Zed, update
 the version, URL and SHA-256 together. Apply the dotfiles, then run
 `mise bootstrap packages upgrade --manager macos-app` from home.
 
