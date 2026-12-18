@@ -2,9 +2,17 @@
 # fish_plugins hash: {{ include "dot_config/private_fish/fish_plugins" | sha256sum }}
 set -e
 
+{{ if eq .chezmoi.os "darwin" -}}
+cd "$HOME"
+"$HOME/.local/bin/mise" install fish
+fish=$("$HOME/.local/bin/mise" which fish)
+{{ else -}}
+fish=fish
+{{ end -}}
+
 # Install the plugins listed in ~/.config/fish/fish_plugins, bootstrapping
 # fisher (the fish plugin manager) first if it isn't installed yet.
-{{ if eq .chezmoi.os "darwin" }}/usr/local/bin/fish{{ else }}fish{{ end }} -c '
+"$fish" -c '
     if not functions -q fisher
         curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
     end

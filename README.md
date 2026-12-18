@@ -50,29 +50,34 @@ chezmoi init samstarling --ssh
 When prompted for an SSH signing key, leave it empty: we'll create one in
 step 10. Commits aren't signed until then.
 
-### 6. Install Fish
-
-Run the [official macOS installer](https://fishshell.com/). Check that
-the new shell works before changing your login shell.
-
-```sh
-/usr/local/bin/fish --version
-```
-
-### 7. Set Fish as the default shell
-
-```sh
-grep -qxF /usr/local/bin/fish /etc/shells || echo /usr/local/bin/fish | sudo tee -a /etc/shells
-chsh -s /usr/local/bin/fish
-```
-
-### 8. Apply chezmoi
+### 6. Apply chezmoi
 
 Stay in the same terminal. The first apply downloads the Iosevka font
-(about 130 MB) and installs Fish plugins.
+(about 130 MB). The plugin installer uses mise to install Fish before
+running Fisher.
 
 ```sh
 chezmoi apply
+```
+
+### 7. Check Fish
+
+Run the copy managed by mise from your home directory.
+
+```sh
+cd ~
+mise which fish
+env "$(mise which fish)" --version
+```
+
+### 8. Set Fish as the default shell
+
+Use the path from mise so the login shell follows Fish updates. Switch
+back to `/bin/zsh` before uninstalling Fish or mise.
+
+```sh
+grep -qxF "$(mise which fish)" /etc/shells || mise which fish | sudo tee -a /etc/shells
+chsh -s "$(mise which fish)"
 ```
 
 ### 9. Install tools and Mac apps

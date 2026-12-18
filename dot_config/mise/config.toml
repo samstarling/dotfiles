@@ -4,6 +4,7 @@ chezmoi = "latest"
 delta = "latest"
 eza = "latest"
 fd = "latest"
+fish = { version = "latest", os = ["macos"] }
 fzf = "latest"
 gh = "latest"
 git-lfs = "latest"
