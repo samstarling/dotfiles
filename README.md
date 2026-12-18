@@ -4,102 +4,45 @@ Configuration for my computer, managed by [mise] and [chezmoi].
 
 ## Fresh Mac setup (Apple silicon)
 
-### 1. Xcode command-line tools
+### 1. Install the command-line tools
 
-Provides `git`, which everything else depends on.
-
-```sh
-xcode-select --install
-```
-
-### 2. Bootstrap mise
-
-Install mise and add it to the current session's path.
+Run `xcode-select --install` and wait for the installer to finish. Then
+install mise and sign in to GitHub. Choose SSH and let GitHub CLI create
+and upload a key if needed.
 
 ```sh
+cd ~
 curl -fsSL https://mise.run | sh
-export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+~/.local/bin/mise exec gh@2.107.0 -- gh auth login
 ```
 
-### 3. Install prerequisites
+### 2. Apply the dotfiles and install apps
 
-We need `gh` and `chezmoi` so that we can fetch and apply the dotfiles from
-this repo:
+Leave the SSH signing key blank until step 4. Chezmoi installs Fish and
+its plugins and downloads Iosevka (about 130 MB). Mise installs the
+remaining tools and Mac apps.
 
 ```sh
-mise use --global gh@latest chezmoi@latest
+~/.local/bin/mise exec chezmoi@2.75.0 -- chezmoi init samstarling --ssh --apply
+~/.local/bin/mise bootstrap --only packages,tools
 ```
 
-### 4. Authenticate with GitHub
+On an existing Mac, add `--dry-run` to the second command first. Mise
+refuses to replace apps it doesn't manage.
 
-`gh auth login` will offer to generate an SSH key and upload it to GitHub.
-Pick SSH so we can clone (and push to) this dotfiles repo over SSH.
+### 3. Make Fish the login shell
+
+Check the version and path before changing your shell. Open a new terminal
+after `chsh` to pick up Fish and the installed tools.
 
 ```sh
-gh auth login
+~/.local/bin/mise which fish
+env "$(~/.local/bin/mise which fish)" --version
+grep -qxF "$(~/.local/bin/mise which fish)" /etc/shells || ~/.local/bin/mise which fish | sudo tee -a /etc/shells
+chsh -s "$(~/.local/bin/mise which fish)"
 ```
 
-### 5. Clone the dotfiles
-
-Clone first. The Fish plugin installer runs during `chezmoi apply`.
-
-```sh
-chezmoi init samstarling --ssh
-```
-
-When prompted for an SSH signing key, leave it empty: we'll create one in
-step 10. Commits aren't signed until then.
-
-### 6. Apply chezmoi
-
-Stay in the same terminal. The first apply downloads the Iosevka font
-(about 130 MB). The plugin installer uses mise to install Fish before
-running Fisher.
-
-```sh
-chezmoi apply
-```
-
-### 7. Check Fish
-
-Run the copy managed by mise from your home directory.
-
-```sh
-cd ~
-mise which fish
-env "$(mise which fish)" --version
-```
-
-### 8. Set Fish as the default shell
-
-Use the path from mise so the login shell follows Fish updates. Switch
-back to `/bin/zsh` before uninstalling Fish or mise.
-
-```sh
-grep -qxF "$(mise which fish)" /etc/shells || mise which fish | sudo tee -a /etc/shells
-chsh -s "$(mise which fish)"
-```
-
-### 9. Install tools and Mac apps
-
-From your home directory, install the tools and apps in
-`~/.config/mise/config.toml`, then open a new terminal.
-
-```sh
-cd ~
-mise install
-mise bootstrap packages apply --manager macos-app
-```
-
-On an existing Mac, add `--dry-run` to the last command first. Mise
-refuses to replace apps it doesn't manage. Applying the dotfiles alone
-leaves those apps in place.
-
-Linear and [Secretive] use the cask catalogue. For Rex and Zed,
-update the version, download URL and SHA-256 together when changing
-the installer. Chezmoi links both commands into `~/.local/bin`.
-
-### 10. Create a signing key in Secretive
+### 4. Create a signing key in Secretive
 
 Secretive keeps SSH keys in the Secure Enclave and unlocks them with Touch
 ID. Git signs commits through it via `~/.config/git/secretive-ssh-keygen`,
@@ -143,14 +86,25 @@ macOS-only files and scripts (Rex, Zed, Xcode). Install
 `fish` with the system package manager, then:
 
 ```sh
-curl https://mise.run | sh
-~/.local/bin/mise exec chezmoi@latest -- chezmoi init samstarling --apply
+curl -fsSL https://mise.run | sh
+~/.local/bin/mise exec chezmoi@2.75.0 -- chezmoi init samstarling --apply
 ~/.local/bin/mise install
 ```
 
 Answer the signing key prompt with the Mac's Secretive public key and
-forward the agent with Rex (see step 10). Without a forward, `config.fish`
+forward the agent with Rex (see step 4). Without a forward, `config.fish`
 starts a plain `ssh-agent` (in place of gpg-agent's) for local keys.
+
+## Updating tools and apps
+
+Edit `dot_config/mise/config.toml`, then run `chezmoi apply` and
+`mise install`. Keep the GitHub CLI and chezmoi versions above in sync
+with that file. Fish follows `latest` so the login path survives upgrades.
+Switch to `/bin/zsh` before uninstalling Fish or mise.
+
+Linear and [Secretive] use the cask catalogue. For Rex and Zed, update
+the version, URL and SHA-256 together. Apply the dotfiles, then run
+`mise bootstrap packages upgrade --manager macos-app` from home.
 
 [mise]: https://mise.jdx.dev
 [chezmoi]: https://www.chezmoi.io/
