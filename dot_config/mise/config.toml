@@ -26,10 +26,6 @@ sha256 = "e565863659465119fcdc2e21950b0a252445d8897adab23e090ad527d1c80ca3"
 artifact = "Rex.app"
 os = "macos/arm64"
 
-[bootstrap.packages."macos-app:secretive"]
-cask = "secretive"
-os = "macos"
-
 [bootstrap.packages."macos-app:zed"]
 version = "1.33.0"
 url = "https://github.com/zed-industries/zed/releases/download/v1.33.0/Zed-aarch64.dmg"

@@ -42,41 +42,39 @@ grep -qxF "$(~/.local/bin/mise which fish)" /etc/shells || ~/.local/bin/mise whi
 chsh -s "$(~/.local/bin/mise which fish)"
 ```
 
-### 4. Create a signing key in Secretive
+### 4. Load the GitHub key
 
-Secretive keeps SSH keys in the Secure Enclave and unlocks them with Touch
-ID. Git signs commits through it via `~/.config/git/secretive-ssh-keygen`,
-which works even in Rex terminals (Rex points `SSH_AUTH_SOCK` at its own
-agent).
+Use the key from step 1. Adjust the path if you chose a different name.
+The macOS agent holds the key and Keychain remembers its passphrase.
 
-Open Secretive, follow its setup (it installs a login item for its agent),
-and create a key. Copy the public key line (`ecdsa-sha2-nistp256 AAAA...`),
-then tell chezmoi about it and re-apply:
+```fish
+/usr/bin/ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+ssh -T git@github.com
+```
 
-```sh
-chezmoi edit-config        # set sshSigningKey to the public key line
+GitHub confirms your username and exits with status 1 on success.
+
+#### Optional Git signing
+
+GitHub keeps signing keys separate from authentication keys. To use the
+same key for both, register its public half for signing, then paste the
+public key into `sshSigningKey` in the chezmoi config.
+
+```fish
+gh auth refresh -h github.com -s admin:ssh_signing_key
+gh ssh-key add ~/.ssh/id_ed25519.pub --type signing --title "$(hostname -s)"
+pbcopy < ~/.ssh/id_ed25519.pub
+chezmoi edit-config
 chezmoi apply
 ```
 
-Then add the same public key to GitHub twice: once as an authentication key
-and once as a signing key. GitHub keeps the two lists separate.
+#### Forward the agent through Rex
 
-```sh
-pbpaste > /tmp/key.pub     # with the public key line still copied
-gh auth refresh -h github.com -s admin:ssh_signing_key
-gh ssh-key add /tmp/key.pub --type authentication --title "$(hostname -s)"
-gh ssh-key add /tmp/key.pub --type signing --title "$(hostname -s)"
-```
+From the Mac, forward the login agent only to a trusted session. Anyone
+with access to that account can use the agent until you stop the command.
 
-`~/.ssh/config` sends `github.com` to Secretive and every other host to
-1Password's agent.
-
-To use the same key on a Linux machine through Rex, forward Secretive's
-agent to that session from the Mac:
-
-```sh
-rex -S HOST forward ssh-agent --session SESSION \
-    --agent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
+```fish
+rex -S HOST forward ssh-agent --session SESSION --agent (launchctl getenv SSH_AUTH_SOCK)
 ```
 
 ## Linux
@@ -91,8 +89,8 @@ curl -fsSL https://mise.run | sh
 ~/.local/bin/mise install
 ```
 
-Answer the signing key prompt with the Mac's Secretive public key and
-forward the agent with Rex (see step 4). Without a forward, `config.fish`
+For signing, enter the Mac's public key and forward the agent with Rex
+(see step 4). Without a forward, `config.fish`
 starts a plain `ssh-agent` (in place of gpg-agent's) for local keys.
 
 ## Updating tools and apps
@@ -102,10 +100,9 @@ Edit `dot_config/mise/config.toml`, then run `chezmoi apply` and
 with that file. Fish follows `latest` so the login path survives upgrades.
 Switch to `/bin/zsh` before uninstalling Fish or mise.
 
-Raycast and [Secretive] use the cask catalogue. For Rex and Zed, update
+Raycast uses the cask catalogue. For Rex and Zed, update
 the version, URL and SHA-256 together. Apply the dotfiles, then run
 `mise bootstrap packages upgrade --manager macos-app` from home.
 
 [mise]: https://mise.jdx.dev
 [chezmoi]: https://www.chezmoi.io/
-[Secretive]: https://github.com/maxgoedjen/secretive

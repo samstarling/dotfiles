@@ -74,9 +74,6 @@
 	format = ssh
 [gpg "ssh"]
 	allowedSignersFile = ~/.config/git/allowed_signers
-{{- if eq .chezmoi.os "darwin" }}
-	program = {{ .chezmoi.homeDir }}/.config/git/secretive-ssh-keygen
-{{- end }}
 [commit]
 	gpgsign = true
 [tag]

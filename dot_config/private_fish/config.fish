@@ -5,12 +5,14 @@ if test -x ~/.local/bin/mise
     ~/.local/bin/mise activate fish | source
 end
 
-# SSH agent, used for both SSH and git commit signing.
-# macOS: Secretive, which keeps keys in the Secure Enclave.
-# Linux: a plain ssh-agent, unless one was forwarded in over SSH.
-set -l secretive ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
-if test -S $secretive
-    set -gx SSH_AUTH_SOCK $secretive
+# Keep forwarded agents, including Rex's per-session socket.
+if test (uname) = Darwin
+    if not test -S "$SSH_AUTH_SOCK"
+        set -l agent (launchctl getenv SSH_AUTH_SOCK)
+        if test -S "$agent"
+            set -gx SSH_AUTH_SOCK $agent
+        end
+    end
 else if test (uname) = Linux; and test -n "$XDG_RUNTIME_DIR"
     if test -z "$SSH_AUTH_SOCK"; or string match -q '*gpg-agent*' -- "$SSH_AUTH_SOCK"
         set -gx SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.sock

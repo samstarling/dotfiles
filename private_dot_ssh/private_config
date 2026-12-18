@@ -1,10 +1,5 @@
 Include ~/.ssh/conductor_config
 
-# GitHub uses Secretive (Secure Enclave keys). This has to come before
-# Host *, because ssh takes the first IdentityAgent that matches.
 Host github.com
-	IdentityAgent ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
-
-# Everything else uses 1Password.
-Host *
-	IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+    AddKeysToAgent yes
+    UseKeychain yes

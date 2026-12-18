@@ -8,7 +8,6 @@ README.md
 .config/fish/completions/zed.fish
 Library
 .ssh/config
-.config/git/secretive-ssh-keygen
 .config/rex
 .config/worktrunk
 .config/zed
