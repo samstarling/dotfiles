@@ -15,6 +15,10 @@ ripgrep = "16.0.0"
 worktrunk = "0.85.1"
 zoxide = "0.11.0"
 
+[bootstrap.packages."macos-app:1password"]
+cask = "1password"
+os = "macos"
+
 [bootstrap.packages."macos-app:raycast"]
 cask = "raycast"
 os = "macos"
